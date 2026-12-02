@@ -1,0 +1,13 @@
+{
+  "name": "logo-generator",
+  "version": "1.0.0",
+  "description": "Générateur de logos d'équipe e-sport en SVG (écusson, monogramme, mascotte, emblème), sans dépendance.",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": "./src/index.js",
+  "scripts": {
+    "test": "node test/testLogoGenerator.js",
+    "demo": "node demo.js"
+  },
+  "private": true
+}
