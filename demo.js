@@ -8,6 +8,7 @@ const SAMPLE_NAMES = [
   "Nova Esports", "Iron Wolves", "Kairox", "Team Zenith", "Red Comets", "Polar Club", "Atlas Gaming", "Velocity",
   "Night Owls", "Crimson Foxes", "Storm Riders", "Blue Bulls", "Solaris", "Viper Squad", "Echo Fire", "Titan FC",
   "Luna Rising", "Apex Hunters", "Orbit 7", "Black Crown", "Sakura Blade", "Neon Tide", "Golden Wings", "Rift",
+  "Kairox Zeta", "Vexa", "Team Nexus", "Haven", "Quartz", "Draxon", "Omen", "Ultra Prime",
 ];
 
 const [count = "24", style] = process.argv.slice(2);
@@ -16,7 +17,7 @@ const names = Array.from({ length: Number(count) }, (_, i) => SAMPLE_NAMES[i % S
 const cards = names.map((name) => {
   const logo = generateLogo({ name, style: /** @type {any} */ (style || undefined) });
   const src = toDataUri(logo.svg);
-  return `<figure><img src="${src}" width="120" height="120" alt=""><div class="small"><img src="${src}" width="44" height="44" alt=""><img src="${src}" width="20" height="20" alt=""></div><figcaption>${name}<small>${logo.style} · ${logo.badge} · ${logo.emblem}</small></figcaption></figure>`;
+  return `<figure><img src="${src}" width="120" height="120" alt=""><div class="small"><img src="${src}" width="44" height="44" alt=""><img src="${src}" width="20" height="20" alt=""></div><figcaption>${name}<small>${logo.style} · ${logo.style === "mark" ? logo.mark : ["mascot", "emblem", "emblemword"].includes(logo.style) ? logo.emblem : logo.letters}</small></figcaption></figure>`;
 });
 
 const html = `<!doctype html><meta charset="utf-8"><title>logo-generator</title>
