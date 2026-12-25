@@ -5,23 +5,36 @@ Conçu pour les équipes sans logo de [rl-manager](../rl-manager), réutilisable
 
 ![Aperçu](docs/apercu.png)
 
-Les logos suivent la direction artistique des vrais logos d'orgs e-sport : **aplats d'une ou deux couleurs,
-formes géométriques franches, lettres taillées et penchées, découpes en négatif**. Aucun dégradé, aucune lueur,
-aucun biseau. Aucune marque n'est copiée : toutes les formes sont dessinées dans `src/shapes/`.
+Sept logos sur dix sont **détaillés** : mascottes ombrées à double contour, écussons ronds, lettrages graffiti ou métal.
+Les autres sont des **aplats d'une ou deux couleurs**, avec des lettres taillées et penchées. Aucun dégradé, aucun filtre.
+Aucune marque n'est copiée : toutes les formes sont dessinées dans `src/shapes/`.
 
 ## Principes
 
 - **Même graine, même logo** : une équipe garde son logo d'une partie à l'autre, sans rien sauvegarder.
-- **Le nom compte** : « Iron Wolves » montre souvent une tête de loup, « Red Comets » est rouge, « Black Crown » a une couronne
+- **Le nom compte** : « Iron Wolves » montre toujours une tête de loup, « Red Comets » est rouge, « Black Crown » a une couronne
   (mots anglais et français, liste dans `src/data/keywords.js`).
 - **Couleur imposée possible** : la couleur officielle d'une équipe devient la couleur principale.
 - **Nuancier de l'e-sport** : blanc, jaune, citron, rouge, orange, cyan, bleu, vert, rose, or, violet (`LOGO_COLORS`).
   Un logo sur trois environ est monochrome.
-- **Lisible en petit** : traits épais et silhouettes pleines, testés à 20 px (taille des tableaux du jeu).
+- **Lisible en petit** : avec `responsive: true`, l'image ne montre à 40 px et moins que la tête, le symbole ou le sigle.
 
 ## Styles
 
-20 styles, regroupés en trois familles (parts par défaut dans `DEFAULT_STYLE_WEIGHTS`).
+24 styles, regroupés en quatre familles (parts par défaut dans `DEFAULT_STYLE_WEIGHTS`).
+
+**Détaillé**
+
+| Style | Description |
+| --- | --- |
+| `beast` | tête de mascotte ombrée, double contour |
+| `combo` | mascotte au-dessus du nom, en graffiti, en métal ou sur un ruban (`lettering`) |
+| `patch` | écusson rond, le nom fait le tour de la mascotte ou d'un symbole |
+| `graffiti` | lettres rondes qui se chevauchent, ombre et reflets |
+| `metal` | lettres en lames avec des épines |
+
+24 mascottes (`DETAILED_MASCOT_NAMES`) : loup, tigre, oni, pirate, chien, lion, ours, panthère, renard, taureau, bélier, gorille,
+cobra, hibou, aigle, dragon, chevalier, spartiate, samouraï, robot, faucheuse, requin, cheval, viking.
 
 **Sigle (1 ou 2 lettres)**
 
@@ -82,9 +95,10 @@ logo.palette;  // { main, accent, ink }
 img.src = toDataUri(logo.svg);     // ou insérer logo.svg directement dans la page
 ```
 
-Options : `style`, `badge`, `emblem`, `mark` pour imposer un choix, `weights` pour changer les parts des styles,
+Options : `style`, `badge`, `emblem`, `mark`, `mascot`, `coat`, `lettering` pour imposer un choix, `weights` pour changer les parts des styles,
 `idPrefix` si plusieurs SVG sont insérés tels quels dans la même page (les `id` des masques de découpe doivent rester uniques),
-`size` pour la largeur et la hauteur en px.
+`size` pour la largeur et la hauteur en px,
+`responsive` pour la version simplifiée en petit (seulement pour une image, pas pour un SVG inséré tel quel).
 
 ## Commandes
 
@@ -102,7 +116,9 @@ src/
   logoGenerator.js    tirage des choix (style, silhouette, emblème, marque) et assemblage du SVG
   styles.js           catalogue des styles et leurs parts
   styles/shared.js    briques communes (lettres posées, cadre, emblème, marque, masques)
-  styles/letterStyles.js, wordStyles.js, symbolStyles.js   les trois familles de styles
+  styles/letterStyles.js, wordStyles.js, symbolStyles.js   les trois familles en aplats
+  styles/detailedStyles.js   mascottes, écussons, lettrages
+  styles/compactStyle.js     version simplifiée des petites tailles
   svg.js              briques : masques de découpe, aplats, traits, mise en page des lettres
   color.js            nuancier et palette (principale, accent, encre)
   text.js             sigle et mot court à partir du nom, indices du nom, échappement XML
@@ -110,8 +126,10 @@ src/
   shapes/badges.js    silhouettes
   shapes/emblems.js   symboles et mascottes
   shapes/marks.js     marques abstraites (générées à partir de la graine)
+  shapes/mascots.js   mascottes détaillées (demi-visages reflétés, couleurs naturelles)
+  shapes/lettering.js graffiti, métal, texte droit et en arc
   shapes/glyphs.js    police anguleuse A-Z 0-9 dessinée en traits sur une grille 6 × 8
-  data/keywords.js    mots du nom → emblème, couleur
+  data/keywords.js    mots du nom → mascotte, emblème, couleur
 test/testLogoGenerator.js
 demo.js
 ```

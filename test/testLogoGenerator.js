@@ -1,8 +1,8 @@
 // @ts-check
 // Tests sans dépendance : node test/testLogoGenerator.js
 import assert from "node:assert/strict";
-import { BADGE_NAMES, LOGO_COLORS, MARK_NAMES, MASCOT_NAMES, STYLE_NAMES, SYMBOL_NAMES, generateLogo, monogram, toDataUri } from "../src/index.js";
-import { shortWord } from "../src/text.js";
+import { BADGE_NAMES, DETAILED_MASCOT_NAMES, LOGO_COLORS, MARK_NAMES, MASCOT_NAMES, STYLE_NAMES, SYMBOL_NAMES, generateLogo, monogram, toDataUri } from "../src/index.js";
+import { comboWord, letteringLetters, patchTexts, ribbonName, shortWord } from "../src/text.js";
 import { hexToHsl } from "../src/color.js";
 
 /** Contrôle de forme du SVG : balises équilibrées, aucun nombre invalide, id référencés tous définis. */
@@ -34,7 +34,7 @@ for (const style of STYLE_NAMES)
 assert.ok(STYLE_NAMES.length >= 18, "au moins 18 styles");
 
 // 3. Tous les styles sortent au hasard.
-const rolled = new Set(Array.from({ length: 200 }, (_, i) => generateLogo({ seed: i }).style));
+const rolled = new Set(Array.from({ length: 800 }, (_, i) => generateLogo({ seed: i }).style));
 assert.deepEqual([...rolled].sort(), [...STYLE_NAMES].sort(), "chaque style apparaît");
 
 // 4. Couleur imposée : la couleur principale garde la teinte de l'équipe ; aplats seulement.
@@ -50,8 +50,8 @@ assert.ok(hexToHsl(generateLogo({ name: "Blue Comets" }).palette.main).h > 200, 
 assert.equal(generateLogo({ name: "Golden Wings", style: "emblemword" }).emblem, "wings");
 assert.equal(generateLogo({ name: "Golden Wings", style: "monogram" }).style, "monogram", "style imposé respecté");
 assert.equal(generateLogo({ name: "Storm", style: "mascot", emblem: "bolt" }).style, "emblem", "symbole → style emblème");
-const shown = Array.from({ length: 100 }, (_, i) => generateLogo({ seed: i, name: "Iron Wolves" }).style).filter((s) => ["emblemword", "mascot", "emblem"].includes(s));
-assert.ok(shown.length > 30 && shown.length < 70, "un nom évocateur montre souvent son emblème");
+const shown = Array.from({ length: 200 }, (_, i) => generateLogo({ seed: i, name: "Royal Nova" }).style).filter((s) => ["emblemword", "mascot", "emblem"].includes(s));
+assert.ok(shown.length > 70 && shown.length < 130, "un nom évocateur montre souvent son emblème");
 
 // 6. Lettres.
 assert.equal(monogram("Karmine Corp", 2), "KC");
@@ -81,5 +81,33 @@ assert.throws(() => generateLogo({ seed: 1, badge: "nope" }), /Silhouette inconn
 assert.throws(() => generateLogo({ seed: 1, style: /** @type {any} */ ("nope") }), /Style inconnu/);
 assert.throws(() => generateLogo({ seed: 1, emblem: "nope" }), /Emblème inconnu/);
 assert.throws(() => generateLogo({ seed: 1, mark: "nope" }), /Marque inconnue/);
+
+// 10. Styles détaillés : chaque mascotte dans chaque style, avec ou sans version simplifiée.
+assert.ok(DETAILED_MASCOT_NAMES.length >= 20, "au moins 20 mascottes");
+for (const mascot of DETAILED_MASCOT_NAMES)
+  for (const style of ["beast", "patch", "combo"])
+    for (const responsive of [false, true]) {
+      const logo = generateLogo({ seed: mascot, name: "Ab Cd", style: /** @type {any} */ (style), mascot, responsive });
+      assert.equal(logo.mascot, mascot);
+      assertWellFormed(logo.svg);
+    }
+for (const style of STYLE_NAMES) assertWellFormed(generateLogo({ seed: 3, name: "Nova Rift", style: /** @type {any} */ (style), responsive: true }).svg);
+assert.throws(() => generateLogo({ seed: 1, mascot: "nope" }), /Mascotte inconnue/);
+
+// 11. Un nom de bête ou de guerrier montre toujours sa mascotte, même collé dans un mot.
+for (const [name, mascot] of [["Iron Wolves", "wolf"], ["Sigmawolfgang", "wolf"], ["Bigger Dawgs", "dog"], ["Pirate Token", "pirate"], ["Nagatomo Ninjas", "oni"]])
+  for (let i = 0; i < 20; i++) {
+    const logo = generateLogo({ seed: i, name });
+    assert.ok(["beast", "patch", "combo"].includes(logo.style) && logo.mascot === mascot, `${name} : ${logo.style} ${logo.mascot}`);
+  }
+
+// 12. Textes des lettrages.
+assert.equal(letteringLetters("Heartless Esports"), "HRT");
+assert.equal(letteringLetters("Gulp"), "GULP");
+assert.equal(letteringLetters("Room Mate London"), "RML");
+assert.equal(comboWord("Pirate Token"), "PIRATE");
+assert.equal(ribbonName("Bigger Dawgs"), "BIGGER DAWGS");
+assert.deepEqual(patchTexts("Nagatomo Ninjas"), { top: "NAGATOMO", bottom: "NINJAS" });
+assert.deepEqual(patchTexts("Nova Esports"), { top: "NOVA", bottom: "ESPORTS" });
 
 console.log("testLogoGenerator OK");
